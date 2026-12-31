@@ -1,0 +1,259 @@
+{
+  "name": "Weather Assistance",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://wttr.in/Cebu?format=j1",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "6c34b1a8-5aa5-479b-bdac-d3dbf6f33ed2",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -320,
+        -80
+      ],
+      "id": "75c64d8e-d573-44c0-82cd-f3b4eb0dd05e",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "CFdgWTuOEh8aNWb5",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "02bdae03-a97a-4b2f-8f6b-44c888eee83b",
+              "name": "temperature",
+              "value": "={{$json.current_condition[0].temp_C}}",
+              "type": "string"
+            },
+            {
+              "id": "718698b2-c139-46ed-ae50-a3e32f14fa0a",
+              "name": "humidity",
+              "value": "={{$json.current_condition[0].humidity}}",
+              "type": "string"
+            },
+            {
+              "id": "7ef2de4c-e9d2-4fc7-8a46-ae368e2d162a",
+              "name": "condition",
+              "value": "={{$json.current_condition[0].weatherDesc[0].value}}",
+              "type": "string"
+            },
+            {
+              "id": "9535eaeb-7494-4193-b13b-cbd20d9bb542",
+              "name": "wind",
+              "value": "={{$json.current_condition[0].windspeedKmph}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "e1a6e36e-3f6d-41e4-8fa4-35e10b51f5ad",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "const weather = $input.first().json;\n\nreturn [\n  {\n    json: {\n      message:\n`🌤 Cebu Weather\n\n🌡 Temperature: ${weather.temperature}°C\n💧 Humidity: ${weather.humidity}%\n☁️ Condition: ${weather.condition}\n💨 Wind: ${weather.wind} km/h`\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        0
+      ],
+      "id": "986675e3-a96c-497f-9b5d-284c5c17e257",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 19
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        16,
+        0
+      ],
+      "id": "26de2421-e12e-4637-be6b-e0dd3cfd24fa",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "chatId": "6822910815",
+        "text": "={{ $json.message }}\n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        736,
+        0
+      ],
+      "id": "ea4c2ae8-4f52-4cd0-a1e5-4f3014249b13",
+      "name": "Send a text message",
+      "webhookId": "04a6875a-d43e-412b-bb1a-54bafafe78c8",
+      "credentials": {
+        "telegramApi": {
+          "id": "xAhtwfCvkPS72vsa",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Developer Name: John Fritz M. Corales",
+        "height": 80,
+        "width": 320
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        -288
+      ],
+      "id": "43e193e8-7ec3-477a-ad7a-e0f865534465",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Developed a Weather Information Assistant using n8n to automate the process of retrieving and delivering weather information. The workflow is designed to process weather requests, obtain relevant weather data, and present the information in an organized and accessible format.\n\nThis project demonstrates the use of workflow automation and external data integration to simplify information retrieval, reduce manual tasks, and provide users with convenient access to weather updates.\n\nI created this workflow for my everyday use by the way.",
+        "height": 272,
+        "width": 560
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        640,
+        -304
+      ],
+      "id": "8ce59ec4-d0d0-443b-bf19-5579e2b149ac",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {
+    "Schedule Trigger": [
+      {
+        "json": {
+          "timestamp": "2026-08-03T22:13:13.823-04:00",
+          "Readable date": "August 3rd 2026, 10:13:13 pm",
+          "Readable time": "10:13:13 pm",
+          "Day of week": "Monday",
+          "Year": "2026",
+          "Month": "August",
+          "Day of month": "03",
+          "Hour": "22",
+          "Minute": "13",
+          "Second": "13",
+          "Timezone": "America/New_York (UTC-04:00)"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "d1f62010-d76a-4bef-a1df-2adaf7d1e83b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d7635cdfaa6b44108ca1b59d10b9f55366484ae2833e1ab691db062ffa853abc"
+  },
+  "nodeGroups": [],
+  "id": "MYK32qUR45Z9yX5y",
+  "tags": []
+}
